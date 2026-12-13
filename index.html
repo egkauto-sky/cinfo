@@ -50,7 +50,7 @@ small.g{color:#666}
 #almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
 #msg{padding:6px 12px;font-size:12px;color:#f87171}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 운항정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · v5</small></div><div class="sp"></div><button id="mset" title="설정">⚙</button></header>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 운항정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · v6</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="코드쉐어 전체 펼치기/접기">코드쉐어</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명<br>탑승인원</div><div>출발지</div><div>터미널</div><div>캐로셀</div><div>착륙시간<br><span class="r">투입종료</span></div></div>
@@ -80,6 +80,10 @@ small.g{color:#666}
 <small class="g">공공데이터포털(data.go.kr)의 「인천국제공항공사_수하물 수취대 정보」 활용 신청 후 받은 일반 인증키(Decoding)를 입력하세요.</small>
 <button class="p" id="save">저장하고 조회</button>
 <button class="p" id="inst" hidden style="background:#15803d">📲 홈 화면에 설치</button>
+<p id="iosnote" hidden><small class="g">아이폰: 사파리 하단의 공유 버튼 → "홈 화면에 추가"를 누르세요.</small></p>
+<h3>설치 링크 보내기 (인증키 포함)</h3>
+<button class="p" id="share" style="background:#7c3aed">🔗 설치 링크 만들기·보내기</button>
+<small class="g">현재 인증키·터미널·수취대가 담긴 링크를 만듭니다. 받는 사람이 열면 설정이 자동 입력됩니다. 링크에 인증키가 들어 있으니 믿을 수 있는 사람에게만 보내세요. 여러 명이 한 키를 쓰면 하루 호출 한도(탑승인원 500건)를 함께 씁니다.</small>
 <p><small class="g">앱·브라우저를 닫거나 화면이 꺼져 있으면 알람이 울리지 않습니다. 같은 알람은 한 번만 울립니다. 이 앱은 조회 전용입니다.</small></p>
 </div></div></div>
 <div id="almbar" hidden><div id="almlist"></div><button id="almok">확인</button></div>
@@ -95,7 +99,12 @@ const fmtFull=s=>/^\d{12}/.test(s||'')?s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice
 const toD=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12));
 const statOf=r=>/결항|CNL/.test(r.remark||'')?'cnl':r.bagLast?'bl':r.bagFirst?'bf':r.land?'land':'wait';
 const STN={wait:'대기',land:'착륙',bf:'수하물시작',bl:'수하물종료',cnl:'결항'};
-const expanded=new Set();let expAll=false;const pax=new Map(),paxAp=new Map();let paxMsg='';
+const expanded=new Set();let expAll=false;const paxAp=new Map();
+// 입국장 대기 인원은 승객이 나가면 줄어들므로, 편마다 가장 컸던 값(최대값)을 이 기기에 기억해 표시한다
+const pax=new Map(JSON.parse((()=>{try{return localStorage.getItem('cinfo.paxmax')||'[]'}catch(e){return '[]'}})()));
+const paxDay=sch=>(sch||'').slice(0,8)||new Date().toLocaleDateString('sv-SE').replace(/-/g,'');
+const paxSave=()=>{try{const lim=new Date(Date.now()-3*864e5).toLocaleDateString('sv-SE').replace(/-/g,'');
+  for(const k of [...pax.keys()])if(k.split('|')[1]<lim)pax.delete(k);localStorage.setItem('cinfo.paxmax',JSON.stringify([...pax]))}catch(e){}};let paxMsg='';
 let data=[],prev=null,chgMark=new Map(),lastUpd='';
 async function fetchAll(){
   const key=cfg.key.trim();if(!/^[0-9a-fA-F]{64}$/.test(key))throw new Error('인증키(64자리)를 ⚙ 설정에 입력하세요.');
@@ -128,8 +137,8 @@ async function fetchPax(force){   // 탑승인원: 입국장현황(StatusOfArriv
       total=+j.response.body.totalCount||0;
       let it=j.response.body.items;it=it&&it.item!==undefined?it.item:it;if(!it)break;if(!Array.isArray(it))it=[it];
       for(const r of it){got++;const o={};for(const k in r)o[k.toLowerCase()]=r[k];const f=o.flightid;if(!f)continue;
-        pax.set(f,(parseInt(o.korean)||0)+(parseInt(o.foreigner)||0));if(o.airport)paxAp.set(f,o.airport)}}}
-    paxAt=Date.now()
+        const cur=(parseInt(o.korean)||0)+(parseInt(o.foreigner)||0),k=f+'|'+paxDay(o.scheduletime);if(!pax.has(k)||cur>pax.get(k))pax.set(k,cur);if(o.airport)paxAp.set(f,o.airport)}}}
+    paxAt=Date.now();paxSave()
   }catch(e){paxMsg='탑승인원 조회 불가('+e.message+')'}}
 const keyOf=r=>r.flight+'|'+r.sch;
 const inScope=r=>(!cfg.term||r.term===cfg.term)&&(!cfg.cars.length||cfg.cars.includes(Number(r.car)));
@@ -163,7 +172,7 @@ function render(){
   const html=[];
   const one=(r,opt)=>{
     const s=statOf(r),m=chgMark.get(keyOf(r)),ch=m&&now-m.t<30*60000?`<span class="chg">${esc(m.txt)}</span>`:'';
-    const same=r.est&&r.est===r.sch,px=pax.get(r.flight),n=opt.n||0,open=expanded.has(r.flight+'|'+r.sch)||expAll;
+    const same=r.est&&r.est===r.sch,px=pax.get(r.flight+'|'+paxDay(r.sch)),n=opt.n||0,open=expanded.has(r.flight+'|'+r.sch)||expAll;
     const tag=opt.sub?'<div class="cs">코드쉐어</div>':(r.cs==='Slave'?'<div class="cs">코드쉐어</div>':'');
     return `<div class="row s-${s}${opt.sub?' sub':''}${n?' grp':''}"${n?` data-g="${esc(r.flight+'|'+r.sch)}"`:''}><div><div class="a">${fmtHM(r.sch)||'-'}</div><div class="b ${same?'same':''}">${fmtHM(r.est)||'-'}</div></div>
 <div><div class="fl">${esc(r.flight)}</div>${tag}<div class="pax">${px!=null?'👥 '+px+'명':'-'}</div>${ch}</div>
@@ -218,8 +227,23 @@ setInterval(()=>{if(cfg.auto&&cfg.key&&!document.hidden)refresh(false)},60000);
 setInterval(()=>{if(data.length)render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg.key&&data.length)refresh(false)});
 // ---- 설치 ----
-let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
-$('inst').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('inst').hidden=true};
+let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false;$('minst').hidden=false});
+const doInst=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('inst').hidden=true;$('minst').hidden=true};
+$('inst').onclick=doInst;$('minst').onclick=doInst;
+window.addEventListener('appinstalled',()=>{$('inst').hidden=true;$('minst').hidden=true});
+if(!standalone()&&/iphone|ipad/i.test(navigator.userAgent))$('iosnote').hidden=false;
+// 설치 링크(인증키·터미널·수취대 포함): 받은 사람이 열면 설정이 자동 입력됨. 인증키는 링크의 # 뒤에만 있어 서버(GitHub)로 전송되지 않고 파일에도 들어가지 않는다
+function setupLink(){const q=['k='+cfg.key.trim()];if(cfg.term)q.push('t='+cfg.term);if(cfg.cars.length)q.push('c='+cfg.cars.join('.'));
+  return location.origin+location.pathname+'#'+q.join('&')}
+$('share').onclick=async()=>{if(!/^[0-9a-fA-F]{64}$/.test(cfg.key.trim())){alert('먼저 인증키를 저장해 주세요.');return}
+  const u=setupLink();
+  try{if(navigator.share){await navigator.share({title:'세관전자택 운항정보 설치',text:'이 링크를 열어 홈 화면에 설치하세요.',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);alert('설치 링크를 복사했습니다. 카카오톡 등에 붙여넣어 보내세요.')}catch(e){prompt('이 링크를 복사해서 보내세요',u)}};
+(function importHash(){const h=location.hash.replace(/^#/,'');if(!h)return;const q=new URLSearchParams(h);const k=(q.get('k')||'').trim();
+  if(/^[0-9a-fA-F]{64}$/.test(k)){cfg.key=k;if(['P01','P02','P03',''].includes(q.get('t')||'x'))cfg.term=q.get('t');
+    const c=(q.get('c')||'').split('.').map(Number).filter(n=>n>0&&n<100);if(c.length)cfg.cars=c;store()}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();if(cfg.key)refresh(true);else openWin();
 </script></body></html>
