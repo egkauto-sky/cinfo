@@ -50,7 +50,7 @@ small.g{color:#666}
 #almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
 #msg{padding:6px 12px;font-size:12px;color:#f87171}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 운항정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · v9</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 운항정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · v10</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>착륙시간<br><span class="r">투입종료</span></div></div>
@@ -123,17 +123,17 @@ async function fetchAll(){
   return out;
 }
 // ---- 작업자(드라이브 DB): 근무일지 앱이 저장한 일지·배정 탭을 읽기 전용으로 조회 ----
-let wk=new Map(),wkAt=0,wkMsg='';
+let wk=new Map(),wkAt=0,wkMsg='',wkErr=false;
 const mdhm=s=>s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':'+s.slice(10,12);
 async function fetchWorkers(force){
-  const g=cfg.gs||{};if(!g.url||!g.tok){wk=new Map();wkMsg='';return}
+  const g=cfg.gs||{};if(!g.url||!g.tok){wk=new Map();wkMsg='⚠ 작업자·투입구가 안 보이면: ⚙ 설정 → 「작업자 표시」에 드라이브 주소와 비밀번호를 입력하세요.';wkErr=true;return}
   if(!force&&Date.now()-wkAt<120000)return;wkAt=Date.now();
   try{const res=await fetch(g.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:g.tok,action:'cinfo_workers'})});
     const txt=await res.text();let j;try{j=JSON.parse(txt)}catch(e){throw new Error('응답 형식 이상')}
     if(!j.ok)throw new Error(j.error||'응답 이상');
     const m=new Map();for(const [f,sc,t,w,st,en,dk] of j.rows){const k=f+'|'+sc+'|'+t;let o=m.get(k);if(!o)m.set(k,o=[]);if(!o.some(x=>x.w===w&&x.desk===dk))o.push({w,st,en,desk:dk})}
     for(const o of m.values())o.sort((a,b)=>String(a.desk).localeCompare(String(b.desk),'ko',{numeric:true}));
-    wk=m;wkMsg=''}catch(e){wkMsg='작업자 조회 불가('+e.message+')'}}
+    wk=m;wkErr=false;wkMsg='작업자 기록 '+j.rows.length+'건 불러옴 ('+(j.at||'')+')'}catch(e){wkErr=true;wkMsg='작업자 조회 불가('+e.message+')'}}
 const wkList=r=>r.sch?(wk.get(r.flight+'|'+mdhm(r.sch)+'|'+r.term)||[]):[];
 const wkOf=r=>{const l=wkList(r),seen=new Set(),h=l.filter(x=>!seen.has(x.w)&&seen.add(x.w)).map(x=>`<span class="wk${l.filter(y=>y.w===x.w).every(y=>y.en)?' dn':''}">${esc(x.w)}</span>`).join(' ');return h?`<div class="wkr">${h}</div>`:''};
 const keyOf=r=>r.flight+'|'+r.sch;
@@ -187,7 +187,7 @@ function goNow(){   // 처음 열 때: 이미 끝난 편은 위로 두고, 지�
   const rs=[...document.querySelectorAll('#list .row')],t=rs.find(e=>!e.classList.contains('s-bl')&&!e.classList.contains('s-cnl'));
   if(t)window.scrollTo(0,Math.max(0,t.getBoundingClientRect().top+scrollY-112))}
 async function refresh(manual){if(busy)return;busy=true;$('rf').style.opacity=.5;
-  try{const nd=await fetchAll();await fetchWorkers(manual);const msgs=diffAlarms(nd);data=mergeDay(nd);lastUpd=new Date().toLocaleString('sv-SE').replace(/-/g,'.').slice(0,19);$('msg').textContent=wkMsg;render();if(cfg.alm.on)almFire(msgs);if(!scrolled){scrolled=true;goNow()}}
+  try{const nd=await fetchAll();await fetchWorkers(manual);const msgs=diffAlarms(nd);data=mergeDay(nd);lastUpd=new Date().toLocaleString('sv-SE').replace(/-/g,'.').slice(0,19);$('msg').textContent=wkMsg;$('msg').style.color=wkErr?'#f87171':'#7c8794';render();if(cfg.alm.on)almFire(msgs);if(!scrolled){scrolled=true;goNow()}}
   catch(e){$('msg').textContent=(manual?'조회 실패: ':'자동 갱신 실패: ')+e.message;if(!cfg.key)openWin()}
   finally{busy=false;$('rf').style.opacity=1}}
 // ---- 알람 ----
