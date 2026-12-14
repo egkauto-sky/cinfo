@@ -23,7 +23,7 @@ header button{background:none;border:0;color:#fff;font-size:24px;padding:6px 8px
 .row .a{color:#fff}.row .b{color:#ff6b6b}.row .b.same{color:#ff6b6b;opacity:.55}
 .row .fl{color:#6fe08c;font-weight:bold;font-size:16px}.row.grp{cursor:pointer}.row .tg{color:#ffd84a;font-size:12px;font-weight:bold}.row.sub{background:#0d1b2a!important;padding-top:3px;padding-bottom:3px}.row.sub .fl{font-size:14px}.row.sub .a,.row.sub .b,.row.sub .ld,.row.sub .l,.row.sub .dest,.row.sub .tm,.row.sub .c{opacity:.55}.row.sub .c{font-size:16px}#bar #tgall{margin-left:auto;background:#1e293b;color:#ffd84a;border:1px solid #334155;border-radius:8px;font-size:13px;padding:8px 8px}#bar #tgall+#rf{margin-left:6px}#bar #tgall.on{background:#ffd84a;color:#000;border-color:#ffd84a;font-weight:bold}.row .cs{color:#fff;font-weight:normal;font-size:13px}
 .row .dest{font-size:13px;color:#ddd}
-.row .tm{color:#b36bff;font-weight:bold}.row .c{color:#fff;font-size:22px;font-weight:bold}.row .tm{font-size:12px;line-height:1.2}.row .wkr{font-size:11px;line-height:1.25;font-weight:normal;word-break:keep-all}.wk{color:#ffd84a}.wk.dn{color:#9ca3af}.wp{color:#c4a1ff}.row .bg .ld{color:#fff;font-size:15px}.row{border-left:5px solid transparent}.row.s-wait{border-left-color:#9ca3af}.row.s-land{border-left-color:#60a5fa}.row.s-bf{border-left-color:#fbbf24}.row.s-bl{border-left-color:#4ade80}.row.s-cnl{border-left-color:#ef4444}.hd{padding-left:13px}
+.row .tm{color:#b36bff;font-weight:bold}.row .c{color:#fff;font-size:22px;font-weight:bold}.row .tm{font-size:12px;line-height:1.2}.row .wkr{font-size:11px;line-height:1.25;font-weight:normal;word-break:keep-all}.wk{color:#ffd84a}.wk.dn{color:#9ca3af}.row.sub .cs{color:#ffd84a}.row.sub .c,.row.sub .ld,.row.sub .l,.row.sub .wkr{opacity:1}.row.sub .c{color:#fff}.row .bg .ld{color:#fff;font-size:15px}.row{border-left:5px solid transparent}.row.s-wait{border-left-color:#9ca3af}.row.s-land{border-left-color:#60a5fa}.row.s-bf{border-left-color:#fbbf24}.row.s-bl{border-left-color:#4ade80}.row.s-cnl{border-left-color:#ef4444}.hd{padding-left:13px}
 .row .bg{font-size:12px;color:#ccc}.row .bg .f{color:#ff6b6b}
 .row .bg .l{color:#ff6b6b}
 .st{border-radius:6px;padding:3px 0;font-size:12px;font-weight:bold;color:#000}
@@ -50,8 +50,8 @@ small.g{color:#666}
 #almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
 #msg{padding:6px 12px;font-size:12px;color:#f87171}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 운항정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · v8</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
-<div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="코드쉐어 전체 펼치기/접기">코드쉐어</button><button id="rf" title="새로고침">⟳</button></div>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 운항정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · v9</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
+<div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>착륙시간<br><span class="r">투입종료</span></div></div>
 <div id="list"></div><div id="empty" hidden>조건에 맞는 항공편이 없습니다.<br>⚙ 설정에서 터미널·수취대·인증키를 확인하세요.</div>
@@ -83,7 +83,7 @@ small.g{color:#666}
 <h3>작업자 표시 (근무일지 드라이브 연동)</h3>
 <input type="text" id="gsurl" autocomplete="off" placeholder="드라이브 연동 주소 (https://script.google.com/…/exec)">
 <input type="password" id="gstok" autocomplete="off" placeholder="조회용 비밀번호" style="margin-top:6px">
-<small class="g">캐로셀 아래에 작업자 이름이 표시됩니다 (<span style="color:#d4a800">노랑</span>=작업 기록, 회색=작업 종료, <span style="color:#8b5cf6">보라</span>=배정만 됨). 비워 두면 표시하지 않습니다. 조회만 가능하고 수정은 못 합니다.</small>
+<small class="g">캐로셀 아래에 작업자 이름이 표시됩니다 (<span style="color:#d4a800">노랑</span>=작업 중, 회색=작업 종료. 편을 누르면 투입구별 작업자·작업시작/종료가 펼쳐집니다. 작업을 시작한 편만 표시). 비워 두면 표시하지 않습니다. 조회만 가능하고 수정은 못 합니다.</small>
 <button class="p" id="save">저장하고 조회</button>
 <button class="p" id="inst" hidden style="background:#15803d">📲 홈 화면에 설치</button>
 <p id="iosnote" hidden><small class="g">아이폰: 사파리 하단의 공유 버튼 → "홈 화면에 추가"를 누르세요.</small></p>
@@ -131,11 +131,11 @@ async function fetchWorkers(force){
   try{const res=await fetch(g.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:g.tok,action:'cinfo_workers'})});
     const txt=await res.text();let j;try{j=JSON.parse(txt)}catch(e){throw new Error('응답 형식 이상')}
     if(!j.ok)throw new Error(j.error||'응답 이상');
-    const m=new Map();for(const [f,sc,t,w,st,en,pl] of j.rows){const k=f+'|'+sc+'|'+t;let o=m.get(k);if(!o)m.set(k,o={rec:[],plan:[]});const a=pl?o.plan:o.rec;if(!a.some(x=>x.w===w))a.push({w,st,en})}
+    const m=new Map();for(const [f,sc,t,w,st,en,dk] of j.rows){const k=f+'|'+sc+'|'+t;let o=m.get(k);if(!o)m.set(k,o=[]);if(!o.some(x=>x.w===w&&x.desk===dk))o.push({w,st,en,desk:dk})}
+    for(const o of m.values())o.sort((a,b)=>String(a.desk).localeCompare(String(b.desk),'ko',{numeric:true}));
     wk=m;wkMsg=''}catch(e){wkMsg='작업자 조회 불가('+e.message+')'}}
-const wkOf=r=>{if(r.cs==='Slave'||!r.sch)return '';const o=wk.get(r.flight+'|'+mdhm(r.sch)+'|'+r.term);if(!o)return '';
-  const rec=o.rec.map(x=>`<span class="wk${x.en?' dn':''}">${esc(x.w)}</span>`),pl=o.plan.filter(x=>!o.rec.some(y=>y.w===x.w)).map(x=>`<span class="wp">${esc(x.w)}</span>`);
-  const h=rec.concat(pl).join(' ');return h?`<div class="wkr">${h}</div>`:''};
+const wkList=r=>r.sch?(wk.get(r.flight+'|'+mdhm(r.sch)+'|'+r.term)||[]):[];
+const wkOf=r=>{const l=wkList(r),seen=new Set(),h=l.filter(x=>!seen.has(x.w)&&seen.add(x.w)).map(x=>`<span class="wk${l.filter(y=>y.w===x.w).every(y=>y.en)?' dn':''}">${esc(x.w)}</span>`).join(' ');return h?`<div class="wkr">${h}</div>`:''};
 const keyOf=r=>r.flight+'|'+r.sch;
 const inScope=r=>(!cfg.term||r.term===cfg.term)&&(!cfg.cars.length||cfg.cars.includes(Number(r.car)));
 function diffAlarms(newData){
@@ -154,31 +154,22 @@ function render(){
     if(s==='bl')return !!on.bl;
     return !!on[s]});
   rows.sort((a,b)=>(a.est||a.sch).localeCompare(b.est||b.sch));
-  // 코드쉐어: 같은 도착시각·터미널·수취대·출발지의 대표편 밑으로 묶고, 대표편을 누르면 펼침/접힘
-  // 대표편 찾기: 도착시각·터미널·수취대가 같은 대표편(여러 개면 출발지까지 같은 것)에 붙임
-  const bk=r=>r.sch+'|'+r.term+'|'+r.car;
-  const masters=rows.filter(r=>r.cs!=='Slave');
-  const byB=new Map();masters.forEach(m=>(byB.get(bk(m))||byB.set(bk(m),[]).get(bk(m))).push(m));
-  const gk=r=>r.__g||(r.cs==='Slave'?'':r.flight+'|'+r.sch);
-  const subs=new Map();const orphans=[];
-  rows.filter(r=>r.cs==='Slave').forEach(r=>{const c=byB.get(bk(r));
-    if(!c){orphans.push(r);return}
-    const m=c.find(x=>x.dest&&x.dest===r.dest)||c[0],k=m.flight+'|'+m.sch;(subs.get(k)||subs.set(k,[]).get(k)).push(r)});
-  const lines=[...masters,...orphans].sort((a,b)=>(a.est||a.sch).localeCompare(b.est||b.sch));
+  rows=rows.filter(r=>r.cs!=='Slave');   // 코드쉐어 편은 표시하지 않음(대표편만)
   const html=[];
-  const one=(r,opt)=>{
+  const one=(r,n)=>{
     const s=statOf(r),m=chgMark.get(keyOf(r)),ch=m&&now-m.t<30*60000?`<span class="chg">${esc(m.txt)}</span>`:'';
-    const same=r.est&&r.est===r.sch,n=opt.n||0,open=expanded.has(r.flight+'|'+r.sch)||expAll;
-    const tag=opt.sub?'<div class="cs">코드쉐어</div>':(r.cs==='Slave'?'<div class="cs">코드쉐어</div>':'');
-    return `<div class="row s-${s}${opt.sub?' sub':''}${n?' grp':''}"${n?` data-g="${esc(r.flight+'|'+r.sch)}"`:''}><div><div class="a">${fmtHM(r.sch)||'-'}</div><div class="b ${same?'same':''}">${fmtHM(r.est)||'-'}</div></div>
-<div><div class="fl">${esc(r.flight)}</div>${tag}${ch}</div>
+    const same=r.est&&r.est===r.sch,g=r.flight+'|'+r.sch;
+    return `<div class="row s-${s}${n?' grp':''}"${n?` data-g="${esc(g)}"`:''}><div><div class="a">${fmtHM(r.sch)||'-'}</div><div class="b ${same?'same':''}">${fmtHM(r.est)||'-'}</div></div>
+<div><div class="fl">${esc(r.flight)}</div>${ch}</div>
 <div class="dest">${esc(r.dest||'')}</div>
 <div class="tm">${esc(TERMN[r.term]||r.term)}</div><div><div class="c">${esc(r.car||'-')}</div>${wkOf(r)}</div>
 <div class="bg"><div class="ld">${fmtHM(r.land)||'-'}</div><div class="l">${fmtHM(r.bagLast)||'-'}</div></div></div>`};
-  for(const r of lines){
-    const list=r.cs==='Slave'?[]:(subs.get(r.flight+'|'+r.sch)||[]);
-    html.push(one(r,{n:list.length}));
-    if(list.length&&(expanded.has(r.flight+'|'+r.sch)||expAll))list.forEach(x=>html.push(one(x,{sub:1})))}
+  const sub=x=>`<div class="row sub"><div></div><div><div class="cs">투입구</div></div><div></div><div></div><div><div class="c" style="font-size:18px">${esc(x.desk||'-')}</div><div class="wkr"><span class="wk${x.en?' dn':''}">${esc(x.w)}</span></div></div>
+<div class="bg"><div class="ld">${esc(x.st||'-')}</div><div class="l">${esc(x.en||'-')}</div></div></div>`;
+  for(const r of rows){
+    const list=wkList(r);
+    html.push(one(r,list.length));
+    if(list.length&&(expanded.has(r.flight+'|'+r.sch)||expAll))list.forEach(x=>html.push(sub(x)))}
   $('list').innerHTML=html.join('');$('empty').hidden=!!html.length;
   $('carsum').textContent=cfg.cars.length?cfg.cars.join(', '):'전체';
   $('sel').textContent=`${cfg.airport==='ICN'?'인천공항':cfg.airport} · ${cfg.term?TERMN[cfg.term]:'전체 터미널'} · 수취대 ${cfg.cars.length?cfg.cars.join(','):'전체'} · ${html.length}편`;
